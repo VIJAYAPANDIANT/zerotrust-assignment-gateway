@@ -45,3 +45,4 @@ backend/storage/*
 .DS_Store
 Thumbs.db
 .agents/
+.wrangler/

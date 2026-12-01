@@ -27,7 +27,8 @@ async function handleResponse(response) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const error = new Error(data.message || 'An unexpected error occurred');
+    const fallbackMessage = `Request failed (${response.status}${response.statusText ? `: ${response.statusText}` : ''})`;
+    const error = new Error(data.message || fallbackMessage);
     error.status = response.status;
     error.data = data;
     throw error;

@@ -31,6 +31,7 @@ if (!fs.existsSync(frontendDist)) {
   process.exit(1);
 }
 
+fs.rmSync(rootDist, { recursive: true, force: true });
 fs.mkdirSync(rootDist, { recursive: true });
 fs.cpSync(frontendDist, rootDist, { recursive: true });
 

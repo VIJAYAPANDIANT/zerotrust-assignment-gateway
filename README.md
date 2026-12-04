@@ -1,14 +1,16 @@
 # ZeroTrust Assignment Submission Gateway
 ### Enterprise-Grade Zero Trust Architecture for Academic & Institutional Submissions
 
+[![Live Deployment](https://img.shields.io/badge/Live%20Site-Cloudflare%20Workers-F38020.svg?logo=cloudflare&logoColor=white)](https://zerotrust-assignment-gateway.vijayapandian112007.workers.dev/)
 [![Architecture](https://img.shields.io/badge/Architecture-NIST%20SP%20800--207-blue.svg)](docs/ARCHITECTURE.md)
 [![Edge Protection](https://img.shields.io/badge/Edge-Cloudflare%20Access%20%26%20Tunnel-orange.svg)](docs/DEPLOYMENT_GUIDE.md)
 [![Backend](https://img.shields.io/badge/Backend-Node.js%2020%2B%20%7C%20Express-green.svg)](docs/API_DOCUMENTATION.md)
-[![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20Vite-cyan.svg)](frontend/)
+[![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20Vite%208-cyan.svg)](frontend/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20Supabase-3ECF8E.svg)](database/schema.sql)
 [![Directory](https://img.shields.io/badge/Identities-36%20Pre--Enrolled%20Accounts-purple.svg)](docs/USER_CREDENTIALS.md)
 [![Audit](https://img.shields.io/badge/Security%20Audit-10%2F10%20Tests%20Passing-brightgreen.svg)](#7-security-audit--threat-verification)
-[![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
+
+> 🌐 **Live Production Deployment:** **[ZeroTrust Gateway • Academic Coursework Security](https://zerotrust-assignment-gateway.vijayapandian112007.workers.dev/)** (Deployed on Cloudflare Workers with Static Assets + Edge `/api/*` Zero Trust Gateway)
 
 ---
 
@@ -112,10 +114,10 @@ The platform is pre-loaded with **36 verified accounts**:
 | Role | Total Count | Account Identifier / Primary Email | Initial Password | Access Scope |
 | :--- | :---: | :--- | :---: | :--- |
 | **Administrator** | `1` | `vijayapandian112007@gmail.com` | `123456` | Full administrative control, system audit logs, global security analytics. |
-| **Faculty Lead** | `1` | `faculty.alan@gateway.edu` | `123456` | Advanced Systems instructor; assignment creation & grading. |
-| **Faculty Members** | `4` | `faculty.ada@gateway.edu`<br>`faculty.linus@gateway.edu`<br>`faculty.grace@gateway.edu`<br>`faculty.tim@gateway.edu` | `123456` | Distributed Computing, Cybersecurity, Applied AI, and Cloud Architecture faculty evaluators. |
+| **Faculty Lead** | `1` | `faculty.alan@gateway.edu` | `123456` | CS-801 instructor; assignment creation & grading. |
+| **Faculty Members** | `4` | `faculty.sarah@gateway.edu`<br>`faculty.murugan@gateway.edu`<br>`faculty.elena@gateway.edu`<br>`faculty.ramanujan@gateway.edu` | `123456` | CS-802 to CS-805 faculty evaluators and security reviewers. |
 | **Primary Student** | `1` | `vijayapandiant07@gmail.com` *(Vijay T - Roll: `STU-2026-001`)* | `123456` | Full student coursework portal; assignment submissions; personal grade inspection. |
-| **Demo Students** | `29` | `student.alexandra@gateway.edu` through `student.zoe@gateway.edu` *(Rolls: `STU-2026-002` to `STU-2026-030`)* | `123456` | Multi-tenant student accounts for load testing, peer isolation tests, and cohort evaluation. |
+| **Demo Students** | `29` | `aarav.sharma@gateway.edu` through `nithya.m@gateway.edu` *(Rolls: `STU-2026-002` to `STU-2026-030`)* | `123456` | Multi-tenant student accounts for load testing, peer isolation tests, and cohort evaluation. |
 
 > [!TIP]
 > **Complete Credential Directory:** For the complete 36-account table including student roll numbers and department mappings, see **[`docs/USER_CREDENTIALS.md`](docs/USER_CREDENTIALS.md)**.
@@ -260,7 +262,7 @@ The administrator dashboard visualizes:
 
 ## 7. Security Audit & Threat Verification
 
-The gateway underwent rigorous automated penetration testing (`backend/tests/security-audit.test.js`) verifying 10 critical threat vectors:
+The gateway underwent rigorous automated security verification ([`SECURITY_TESTING.md`](SECURITY_TESTING.md)) verifying 10 critical threat vectors:
 
 | # | Test Scenario & Attack Vector | Expected Defense | Observed Result | Status |
 | :-: | :--- | :--- | :--- | :---: |
@@ -287,8 +289,8 @@ The gateway underwent rigorous automated penetration testing (`backend/tests/sec
 
 ### 1. Clone & Configure Backend
 ```bash
-git clone https://github.com/VIJAY-T-07/ZeroTrust-Assignment-Gateway.git
-cd ZeroTrust-Assignment-Gateway/backend
+git clone https://github.com/VIJAYAPANDIANT/zerotrust-assignment-gateway.git
+cd zerotrust-assignment-gateway/backend
 npm install
 ```
 
@@ -310,13 +312,25 @@ npm start
 ### 2. Configure & Start Frontend
 In a new terminal window:
 ```bash
-cd ZeroTrust-Assignment-Gateway/frontend
+cd zerotrust-assignment-gateway/frontend
 npm install
 npm run dev
 ```
 *The frontend development server launches at `http://localhost:5173`.*
 
-### 3. Verify System Health
+### 3. Cloudflare Workers Production Deployment
+Live portal: **[ZeroTrust Gateway • Academic Coursework Security](https://zerotrust-assignment-gateway.vijayapandian112007.workers.dev/)**
+
+```bash
+# Build Vite production assets into ./dist and verify no raw JSX leaks
+npm run build
+
+# Deploy static assets + Workers edge API (/api/*) via Wrangler
+npx wrangler deploy
+```
+*(Optional: configure `BACKEND_API_URL` in Cloudflare Workers settings to proxy `/api/*` through a Cloudflare Tunnel to an external Node.js/Supabase origin.)*
+
+### 4. Verify System Health
 ```bash
 curl http://localhost:5000/api/health
 ```
@@ -334,65 +348,85 @@ curl http://localhost:5000/api/health
 ## 9. Repository Structure
 
 ```
-c:\Zero Trust\
+zerotrust-assignment-gateway/
 ├── backend/
 │   ├── src/
 │   │   ├── config/
-│   │   │   ├── db.js                     # PostgreSQL connection pool & resilient memory fallback
-│   │   │   ├── seedUsers.data.js         # Pre-enrolled 36 identities (Admin, Faculty, Students)
-│   │   │   └── supabase.js               # Supabase Client SDK initialization
+│   │   │   ├── cors.js                        # Strict origin verification & trycloudflare wildcard
+│   │   │   ├── db.js                          # PostgreSQL connection pool & resilient memory fallback
+│   │   │   ├── environment.js                 # Environment variable loader & production secret guards
+│   │   │   └── seedUsers.data.js              # Pre-enrolled 36 identities (Admin, Faculty, Students)
 │   │   ├── controllers/
-│   │   │   ├── auth.controller.js        # Authentication & self-service password reset
-│   │   │   ├── assignment.controller.js  # Coursework authoring & listing
-│   │   │   ├── submission.controller.js  # Secure multipart upload & ownership verification
-│   │   │   ├── faculty.controller.js     # Faculty grading & rubric evaluation
-│   │   │   └── security.controller.js    # Immutable SIEM audit log retrieval & KPIs
+│   │   │   ├── admin.controller.js            # Admin overview & system telemetry
+│   │   │   ├── auth.controller.js             # Authentication & self-service password reset
+│   │   │   ├── assignment.controller.js       # Coursework authoring & listing
+│   │   │   ├── submission.controller.js       # Secure multipart upload & ownership verification
+│   │   │   ├── faculty.controller.js          # Faculty grading & rubric evaluation
+│   │   │   ├── health.controller.js           # Service readiness & uptime probe
+│   │   │   └── security.controller.js         # Immutable SIEM audit log retrieval & KPIs
 │   │   ├── middleware/
-│   │   │   ├── auth.middleware.js        # HMAC-SHA256 JWT verification
-│   │   │   ├── role.middleware.js        # Granular RBAC role validation
+│   │   │   ├── auth.middleware.js             # HMAC-SHA256 JWT verification
+│   │   │   ├── role.middleware.js             # Granular RBAC role validation
 │   │   │   ├── cloudflareAccess.middleware.js # Edge JWT assertion validation
-│   │   │   ├── upload.js                 # Multer MIME filter & 15MB file cap
-│   │   │   └── errorHandler.js           # Centralized exception masking
-│   │   ├── models/                       # Data persistence layers (User, Assignment, Submission, Audit)
-│   │   ├── routes/                       # Express router definitions
-│   │   └── server.js                     # Express HTTP server & graceful shutdown hooks
+│   │   │   ├── upload.middleware.js           # Multer MIME filter & 15MB file cap
+│   │   │   └── errorHandler.js                # Centralized exception masking
+│   │   ├── models/                            # Data persistence layers (User, Assignment, Submission, Audit)
+│   │   ├── routes/                            # Express router definitions
+│   │   ├── services/
+│   │   │   └── storage.service.js             # Private Supabase Storage & local fallback storage
+│   │   └── server.js                          # Express HTTP server & graceful shutdown hooks
 │   ├── package.json
 │   └── .env.example
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Navbar.jsx                # Responsive navigation with role indicators & logout
-│   │   │   └── ProtectedRoute.jsx        # Client-side route isolation & redirect logic
+│   │   │   ├── Navbar.jsx                     # Responsive navigation with role indicators & logout
+│   │   │   ├── ProtectedRoute.jsx             # Client-side route isolation & redirect logic
+│   │   │   └── Sidebar.jsx                    # Cyber-grade sidebar navigation with role routing
 │   │   ├── context/
-│   │   │   └── AuthContext.jsx           # Global authentication state, JWT decoding & session storage
+│   │   │   └── AuthContext.jsx                # Global authentication state, JWT decoding & session storage
 │   │   ├── pages/
-│   │   │   ├── AuthPage.jsx              # Symmetrical split login & password recovery portal
-│   │   │   ├── StudentDashboard.jsx      # Assignment browsing, submission upload & grade viewing
-│   │   │   ├── FacultyDashboard.jsx      # Assignment creation & submission evaluation
-│   │   │   └── SecurityDashboard.jsx     # SIEM audit log inspection & Zero Trust KPI telemetry
+│   │   │   ├── AuthPage.jsx                   # Symmetrical split login & password recovery portal
+│   │   │   ├── StudentDashboard.jsx           # Student overview, metrics & quick coursework access
+│   │   │   ├── StudentAssignments.jsx         # Assignment browsing & multipart submission modal
+│   │   │   ├── StudentSubmissions.jsx         # Submission history, grades & artifact downloads
+│   │   │   ├── FacultyDashboard.jsx           # Faculty overview & grading queue
+│   │   │   ├── FacultyAssignments.jsx         # Coursework creation & submission counts
+│   │   │   ├── FacultySubmissions.jsx         # Submission filter & review table
+│   │   │   ├── FacultySubmissionDetail.jsx    # Artifact evaluation & marks/feedback entry
+│   │   │   └── SecurityDashboard.jsx          # SIEM audit log inspection & Zero Trust KPI telemetry
 │   │   ├── services/
-│   │   │   └── api.js                    # Axios/Fetch HTTP client with Bearer token injection
-│   │   ├── App.jsx                       # Application router
-│   │   ├── main.jsx                      # DOM mount point
-│   │   └── index.css                     # Custom glassmorphic cyber styling & symmetric CSS
+│   │   │   └── api.js                         # Fetch HTTP client with Bearer token injection
+│   │   ├── App.jsx                            # Application router
+│   │   ├── main.jsx                           # DOM mount point
+│   │   └── index.css                          # Custom glassmorphic cyber styling & symmetric CSS
+│   ├── wrangler.json                          # Frontend-scoped Wrangler Workers config
 │   ├── package.json
 │   └── vite.config.js
 │
+├── cloudflare/
+│   ├── worker.js                              # Cloudflare Workers edge API gateway & SPA asset router
+│   └── README.md                              # Edge setup & cloudflared daemon instructions
+│
 ├── database/
-│   └── schema.sql                        # PostgreSQL production DDL schema & indexes
+│   └── schema.sql                             # PostgreSQL production DDL schema & indexes
 │
 ├── docs/
-│   ├── USER_CREDENTIALS.md               # 36 pre-enrolled user credentials directory
-│   ├── ARCHITECTURE.md                   # Formal NIST SP 800-207 architecture specifications
-│   ├── API_DOCUMENTATION.md              # REST API technical reference
-│   └── DEPLOYMENT_GUIDE.md               # Cloudflare Tunnel, Supabase & production guide
+│   ├── USER_CREDENTIALS.md                    # 36 pre-enrolled user credentials directory
+│   ├── CLOUDFLARE_IMPLEMENTATION_GUIDE.md     # Complete 6-feature Cloudflare setup manual
+│   ├── ARCHITECTURE.md                        # Formal NIST SP 800-207 architecture specifications
+│   ├── API_DOCUMENTATION.md                   # REST API technical reference
+│   └── DEPLOYMENT_GUIDE.md                    # Cloudflare Workers, Tunnel, Supabase & production guide
 │
-├── cloudflare/
-│   └── README.md                         # Edge setup & cloudflared daemon instructions
+├── scripts/
+│   └── build.js                               # Root production build & dist/ verification script
 │
-├── README.md                             # Primary repository documentation
-└── .gitignore                            # Exclusion rules for secrets, builds, and node_modules
+├── package.json                               # Root npm workspace scripts (dev, build, lint, preview)
+├── wrangler.json                              # Root Cloudflare Workers & Static Assets configuration
+├── SECURITY_TESTING.md                        # 10-point Zero Trust security audit results
+├── README.md                                  # Primary repository documentation
+└── .gitignore                                 # Exclusion rules for secrets, builds, and node_modules
 ```
 
 ---
@@ -401,7 +435,7 @@ c:\Zero Trust\
 
 This platform demonstrates the practical feasibility of deploying **Zero Trust Architecture (NIST SP 800-207)** within higher education and research environments. Key academic insights demonstrated:
 
-1. **Zero Open Ports in Higher Education:** Demonstrating how universities can completely eliminate public IPv4 exposure for academic portals by adopting reverse edge tunnels, neutralizing automated port scanning and vulnerability probing.
+1. **Zero Open Ports in Higher Education:** Demonstrating how universities can completely eliminate public IPv4 exposure for academic portals by adopting reverse edge tunnels and Workers edge runtimes, neutralizing automated port scanning and vulnerability probing.
 2. **Context-Aware Dynamic Access Control:** Combining network-level edge assertions with fine-grained application-level ownership controls to resolve horizontal privilege escalation vulnerabilities commonly found in student portals.
 3. **Auditable Integrity:** Establishing continuous cryptographic verification and real-time auditability without sacrificing end-user simplicity for students and faculty.
 
@@ -409,13 +443,14 @@ This platform demonstrates the practical feasibility of deploying **Zero Trust A
 
 ## 11. Authors & Institutional Attribution
 
-- **Lead Cybersecurity Architect & Developer:** [Vijaypandian T](https://github.com/VIJAY-T-07)
+- **Lead Cybersecurity Architect & Developer:** [Vijaypandian T](https://github.com/VIJAYAPANDIANT)
   - Primary Contact: `vijayapandian112007@gmail.com`
 - **Academic Project:** ZeroTrust Assignment Submission Gateway
-- **Repository:** [`https://github.com/VIJAY-T-07/ZeroTrust-Assignment-Gateway`](https://github.com/VIJAY-T-07/ZeroTrust-Assignment-Gateway)
+- **Live Site:** **[ZeroTrust Gateway • Academic Coursework Security](https://zerotrust-assignment-gateway.vijayapandian112007.workers.dev/)**
+- **Repository:** [`https://github.com/VIJAYAPANDIANT/zerotrust-assignment-gateway`](https://github.com/VIJAYAPANDIANT/zerotrust-assignment-gateway)
 
 ---
 
 ## 12. License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full terms.
+This project is intended for academic research and security demonstration under the **MIT License**.
